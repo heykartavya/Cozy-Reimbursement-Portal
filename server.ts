@@ -125,7 +125,7 @@ app.patch("/api/claims/:id", async (req, res) => {
   try {
     if (!firestoreDb) throw new Error("Database not initialized");
     const { id } = req.params;
-    const { status } = req.body;
+    const { status, paymentDate, paymentNotes } = req.body;
     
     const docRef = firestoreDb.collection("claims").doc(id);
     const doc = await docRef.get();
@@ -133,7 +133,20 @@ app.patch("/api/claims/:id", async (req, res) => {
     if (!doc.exists) return res.status(404).json({ error: "Claim not found" });
     
     const claimData = doc.data();
-    await docRef.update({ status });
+    const updates: Record<string, string> =
+      status === "Paid"
+        ? {
+            status,
+            paymentDate: typeof paymentDate === "string" ? paymentDate : "",
+            paymentNotes: typeof paymentNotes === "string" ? paymentNotes : "",
+          }
+        : {
+            status,
+            paymentDate: "",
+            paymentNotes: "",
+          };
+
+    await docRef.update(updates);
 
     if (status === "Paid") {
       const mailOptions = {
@@ -144,13 +157,15 @@ app.patch("/api/claims/:id", async (req, res) => {
           <h3>Your Reimbursement has been Paid</h3>
           <p>Hi ${claimData?.submitterName},</p>
           <p>Your claim for <strong>${claimData?.category}</strong> amounting to <strong>₹${claimData?.amount}</strong> has been marked as <strong>Paid</strong>.</p>
+          ${updates.paymentDate ? `<p><strong>Payment Date:</strong> ${updates.paymentDate}</p>` : ""}
+          ${updates.paymentNotes ? `<p><strong>Notes / Ref No.:</strong> ${updates.paymentNotes}</p>` : ""}
           <p>Reason: ${claimData?.reason}</p>
         `,
       };
     }
 
-    await syncToGoogleSheet({ ...claimData, id, status });
-    res.json({ id, status });
+    await syncToGoogleSheet({ ...claimData, id, ...updates });
+    res.json({ id, ...updates });
   } catch (error: any) {
     res.status(500).json({ error: error.message });
   }
@@ -204,5 +219,32 @@ app.delete("/api/manual-spends/:id", async (req, res) => {
     res.status(500).json({ error: error.message });
   }
 });
+
+// Start local/AI Studio server with Vite middleware when not running on Vercel
+if (!process.env.VERCEL) {
+  const PORT = 3000;
+  if (process.env.NODE_ENV !== "production") {
+    import("vite").then(async ({ createServer: createViteServer }) => {
+      const vite = await createViteServer({
+        server: { middlewareMode: true },
+        appType: "spa",
+      });
+      app.use(vite.middlewares);
+      app.listen(PORT, "0.0.0.0", () => {
+        console.log(`Server running on http://localhost:${PORT}`);
+      });
+    });
+  } else {
+    const __filename = fileURLToPath(import.meta.url);
+    const __dirname = path.dirname(__filename);
+    app.use(express.static(path.join(__dirname, "dist")));
+    app.get("*", (req, res) => {
+      res.sendFile(path.join(__dirname, "dist", "index.html"));
+    });
+    app.listen(PORT, "0.0.0.0", () => {
+      console.log(`Server running on http://localhost:${PORT}`);
+    });
+  }
+}
 
 export default app;

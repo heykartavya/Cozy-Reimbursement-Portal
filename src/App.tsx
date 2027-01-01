@@ -54,24 +54,13 @@ export default function App() {
           <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
             <div className="flex justify-between h-16">
               <div className="flex items-center">
-                <Link to="/" className="flex items-center gap-2">
+                <Link to="/" className="flex items-center gap-2.5">
                   <img 
-                    src="https://cozyfarms.in/wp-content/uploads/2024/07/logo-cozy-farms.svg" 
+                    src="/assets/aistudio/Cozy_Farms_Horizontal_Logo__1__6b895db8.jpeg" 
                     alt="Cozy Farms Logo" 
-                    className="h-10 w-auto"
-                    referrerPolicy="no-referrer"
-                    onError={(e) => {
-                      // Fallback if logo fails to load
-                      e.currentTarget.style.display = 'none';
-                      e.currentTarget.parentElement?.querySelector('.logo-fallback')?.classList.remove('hidden');
-                    }}
+                    className="h-9 w-9 object-contain mix-blend-multiply"
                   />
-                  <div className="logo-fallback hidden flex items-center gap-2">
-                    <div className="w-8 h-8 bg-slate-900 rounded-lg flex items-center justify-center">
-                      <span className="text-white font-bold text-lg">C</span>
-                    </div>
-                    <span className="font-bold text-xl tracking-tight">Cozy Farms</span>
-                  </div>
+                  <span className="font-bold text-xl tracking-tight text-slate-900">Cozy Farms</span>
                 </Link>
               </div>
 
@@ -158,7 +147,12 @@ export default function App() {
 
         {/* Footer */}
         <footer className="bg-white border-t border-slate-200 py-8">
-          <div className="max-w-7xl mx-auto px-4 text-center">
+          <div className="max-w-7xl mx-auto px-4 flex flex-col items-center gap-2">
+            <img
+              src="/assets/aistudio/Cozy_Farms_Horizontal_Logo__1__6b895db8.jpeg"
+              alt="Cozy Farms"
+              className="h-6 w-6 object-contain mix-blend-multiply opacity-75"
+            />
             <p className="text-slate-500 text-sm">© 2026 Cozy Farms. All rights reserved.</p>
           </div>
         </footer>

@@ -32,9 +32,11 @@ export default function Login() {
     <div className="min-h-[80vh] flex items-center justify-center px-4">
       <div className="max-w-md w-full bg-white p-8 rounded-2xl border border-slate-200 shadow-sm">
         <div className="text-center mb-8">
-          <div className="inline-flex items-center justify-center p-3 bg-slate-900 rounded-xl mb-4">
-            <Lock className="w-6 h-6 text-white" />
-          </div>
+          <img
+            src="/assets/aistudio/Cozy_Farms_Horizontal_Logo__1__6b895db8.jpeg"
+            alt="Cozy Farms Logo"
+            className="w-14 h-14 object-contain mix-blend-multiply mx-auto mb-4"
+          />
           <h1 className="text-2xl font-bold text-slate-900">Management Login</h1>
           <p className="text-slate-600">Secure access for Neil and Founders.</p>
         </div>
